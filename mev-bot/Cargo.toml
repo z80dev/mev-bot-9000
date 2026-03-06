@@ -1,0 +1,130 @@
+[package]
+name = "mev-bot"
+version = "0.2.0"
+edition = "2021"
+authors = ["MEV Bot Team"]
+description = "Advanced MEV extraction bot for Ethereum and L2s"
+rust-version = "1.75"
+
+[dependencies]
+# Async runtime
+tokio = { version = "1.35", features = ["full", "parking_lot", "rt-multi-thread"] }
+tokio-stream = "0.1"
+tokio-util = { version = "0.7", features = ["codec", "time"] }
+futures = "0.3"
+async-trait = "0.1"
+pin-project = "1.1"
+
+# Ethereum interaction - using ethers for Flashbots, alloy for modern types
+ethers = { version = "2.0", features = ["ws", "rustls", "abigen", "eip712"] }
+ethers-flashbots = "0.15"
+alloy = { version = "0.3", features = ["full", "rpc-types", "network", "providers"] }
+alloy-sol-types = "0.3"
+alloy-primitives = "0.3"
+alloy-json-rpc = "0.3"
+
+# EVM simulation
+revm = { version = "8.0", features = ["std", "serde", "ethersdb"] }
+revm-primitives = "4.0"
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.8"
+serde_with = "3.5"
+
+# Logging & Metrics
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json", "fmt", "chrono"] }
+tracing-appender = "0.2"
+prometheus = "0.13"
+metrics = "0.22"
+metrics-exporter-prometheus = "0.13"
+opentelemetry = "0.21"
+
+# Error handling
+thiserror = "1.0"
+anyhow = { version = "1.0", features = ["backtrace"] }
+
+# Concurrency
+crossbeam = "0.8"
+crossbeam-channel = "0.5"
+parking_lot = "0.12"
+dashmap = { version = "5.5", features = ["rayon", "serde"] }
+rayon = "1.8"
+flume = "0.11"
+
+# Data structures
+hashbrown = { version = "0.14", features = ["rayon"] }
+indexmap = "2.1"
+priority-queue = "2.0"
+byteorder = "1.5"
+bytes = "1.5"
+
+# HTTP/WebSocket
+reqwest = { version = "0.11", features = ["json", "rustls-tls", "gzip", "brotli", "stream"] }
+tungstenite = { version = "0.21", features = ["rustls-tls-native-roots"] }
+http = "1.0"
+url = "2.5"
+hyper = { version = "1.1", features = ["full"] }
+
+# Time & Scheduling
+chrono = { version = "0.4", features = ["serde"] }
+cron = "0.12"
+
+# CLI & Config
+clap = { version = "4.4", features = ["derive", "env"] }
+config = "0.14"
+dotenvy = "0.15"
+
+# Cryptography
+sha3 = "0.10"
+keccak-hash = "0.11"
+secp256k1 = { version = "0.28", features = ["recovery", "global-context"] }
+ethabi = "18.0"
+hex = "0.4"
+
+# Math
+rug = { version = "1.24", optional = true }
+
+
+# Caching & State Management
+moka = { version = "0.12", features = ["future"] }
+ttl_cache = "0.5"
+lru = "0.12"
+
+# Utilities
+itertools = "0.12"
+num-traits = "0.2"
+num-bigint = "0.4"
+decimal = "2.1"
+uuid = { version = "1.7", features = ["v4", "serde"] }
+rand = "0.8"
+const_format = "0.2"
+once_cell = "1.19"
+
+[dev-dependencies]
+tokio-test = "0.4"
+wiremock = "0.6"
+mockall = "0.12"
+criterion = { version = "0.5", features = ["async_tokio"] }
+proptest = "1.4"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+overflow-checks = false  # Performance critical
+
+[profile.production]
+inherits = "release"
+debug = false
+incremental = false
+
+[profile.dev]
+opt-level = 0
+debug = true
+
+

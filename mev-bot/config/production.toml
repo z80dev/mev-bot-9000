@@ -1,0 +1,68 @@
+# Production Configuration
+# Use only after thorough testing on testnet
+
+[ingestion]
+websocket_connections = 8
+parser_workers = 32
+block_buffer_size = 2000
+mempool_buffer_size = 50000
+
+[[ingestion.rpc_endpoints]]
+url = "https://eth-mainnet.g.alchemy.com/v2/${ALCHEMY_KEY}"
+ws_url = "wss://eth-mainnet.g.alchemy.com/v2/${ALCHEMY_KEY}"
+priority = 1
+timeout_ms = 3000
+rate_limit_rps = 200
+
+[[ingestion.rpc_endpoints]]
+url = "https://mainnet.infura.io/v3/${INFURA_KEY}"
+ws_url = "wss://mainnet.infura.io/ws/v3/${INFURA_KEY}"
+priority = 2
+timeout_ms = 3000
+rate_limit_rps = 200
+
+[[ingestion.rpc_endpoints]]
+url = "https://rpc.ankr.com/eth"
+ws_url = "wss://rpc.ankr.com/eth/ws"
+priority = 3
+timeout_ms = 5000
+rate_limit_rps = 100
+
+[strategies]
+worker_count = 16
+queue_capacity = 50000
+
+[strategies.arb]
+enabled = true
+min_profit_eth = 0.002
+max_gas_price_gwei = 80
+min_price_diff_bps = 30
+flash_loan_providers = ["aave", "balancer", "maker"]
+
+[strategies.liquidation]
+enabled = true
+min_profit_eth = 0.01
+min_health_factor = 1.005
+protocols = ["aave_v3", "compound_v3", "maker"]
+
+[execution]
+private_key = "${PRIVATE_KEY}"
+flashbots_relay_url = "https://relay.flashbots.net"
+max_bundle_size = 5
+submission_timeout_ms = 8000
+confirmation_blocks = 1
+gas_bump_percent = 5
+
+[risk]
+max_consecutive_failures = 5
+max_daily_loss_eth = 0.5
+max_gas_price_gwei = 150
+min_balance_eth = 0.5
+circuit_breaker_enabled = true
+dry_run = false  # SET TO FALSE FOR PRODUCTION
+
+[monitoring]
+metrics_port = 9090
+log_level = "info"
+alert_webhook = "${ALERT_WEBHOOK_URL}"
+stats_interval_secs = 30

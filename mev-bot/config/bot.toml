@@ -1,0 +1,74 @@
+# MEV Bot Configuration
+# WARNING: This file contains sensitive settings. Do not commit to version control.
+
+[ingestion]
+websocket_connections = 4
+parser_workers = 16
+block_buffer_size = 1000
+mempool_buffer_size = 10000
+
+[[ingestion.rpc_endpoints]]
+url = "https://eth-mainnet.g.alchemy.com/v2/${ALCHEMY_KEY}"
+ws_url = "wss://eth-mainnet.g.alchemy.com/v2/${ALCHEMY_KEY}"
+priority = 1
+timeout_ms = 5000
+rate_limit_rps = 100
+
+[[ingestion.rpc_endpoints]]
+url = "https://mainnet.infura.io/v3/${INFURA_KEY}"
+ws_url = "wss://mainnet.infura.io/ws/v3/${INFURA_KEY}"
+priority = 2
+timeout_ms = 5000
+rate_limit_rps = 100
+
+[strategies]
+worker_count = 8
+queue_capacity = 10000
+
+[strategies.arb]
+enabled = true
+min_profit_eth = 0.001
+max_gas_price_gwei = 100
+min_price_diff_bps = 50
+flash_loan_providers = ["aave", "balancer"]
+
+[[strategies.arb.dex_pools]]
+address = "0xB4e16d0168e52d35CaCD2c6185b44281Ec28C9Dc"  # USDC/WETH Uniswap V2
+ dex_type = "uniswap_v2"
+token_a = "0xA0b86a33E6441E6C7D3D4B4f6c7c5d6E8f9a0b1c"  # USDC
+token_b = "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"  # WETH
+fee_bps = 30
+
+[[strategies.arb.dex_pools]]
+address = "0x8ad599c3A0ff1De082011EFDDc58f1908eb6e6D8"  # USDC/WETH Uniswap V3 0.3%
+dex_type = "uniswap_v3"
+token_a = "0xA0b86a33E6441E6C7D3D4B4f6c7c5d6E8f9a0b1c"  # USDC
+token_b = "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"  # WETH
+fee_bps = 30
+
+[strategies.liquidation]
+enabled = true
+min_profit_eth = 0.005
+min_health_factor = 1.01
+protocols = ["aave_v3", "compound_v3"]
+
+[execution]
+private_key = "${PRIVATE_KEY}"
+flashbots_relay_url = "https://relay.flashbots.net"
+max_bundle_size = 5
+submission_timeout_ms = 12000
+confirmation_blocks = 1
+gas_bump_percent = 10
+
+[risk]
+max_consecutive_failures = 10
+max_daily_loss_eth = 1.0
+max_gas_price_gwei = 200
+min_balance_eth = 0.1
+circuit_breaker_enabled = true
+dry_run = true  # START WITH TRUE FOR TESTING
+
+[monitoring]
+metrics_port = 9090
+log_level = "info"
+stats_interval_secs = 60

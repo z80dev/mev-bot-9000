@@ -1,0 +1,38 @@
+# Rust
+target/
+Cargo.lock
+**/*.rs.bk
+*.pdb
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Test coverage
+tarpaulin-report.html
+cobertura.xml
+
+# Secrets (NEVER COMMIT THESE)
+*.pem
+*.key
+secrets/
+
+# Build artifacts
+dist/
+build/

@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  mev-bot:
+    build: .
+    container_name: mev-bot
+    restart: unless-stopped
+    
+    environment:
+      - RUST_LOG=info
+      - ALCHEMY_KEY=${ALCHEMY_KEY}
+      - INFURA_KEY=${INFURA_KEY}
+      - PRIVATE_KEY=${PRIVATE_KEY}
+    
+    volumes:
+      - ./config:/app/config:ro
+      - ./logs:/app/logs
+    
+    ports:
+      - "9090:9090"
+    
+    command: ["--config", "/app/config/bot.toml", "--dry-run"]
+    
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2G
+        reservations:
+          cpus: '1.0'
+          memory: 1G
+    
+    # Security
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9090/metrics"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+  # Optional: Grafana for visualization
+  grafana:
+    image: grafana/grafana:latest
+    container_name: mev-bot-grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana-storage:/var/lib/grafana
+      - ./config/grafana:/etc/grafana/provisioning:ro
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+    depends_on:
+      - mev-bot
+    profiles:
+      - monitoring
+
+volumes:
+  grafana-storage:
